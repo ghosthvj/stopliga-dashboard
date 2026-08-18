@@ -4,6 +4,13 @@ services:
     container_name: stopliga-webui
     restart: unless-stopped
     user: "${STOPLIGA_WEBUI_UID:-10001}:${STOPLIGA_WEBUI_GID:-10001}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
     environment:
       STOPLIGA_DATA_DIR: /data
     volumes:
