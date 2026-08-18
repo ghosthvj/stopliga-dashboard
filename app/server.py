@@ -395,7 +395,22 @@ class StatusHandler(BaseHTTPRequestHandler):
 
 
 def healthcheck() -> int:
-    return 0 if (DATA_DIR / STATE_FILE).is_file() else 1
+    """Verify the HTTP server is actually serving and state.json is valid.
+
+    Hits the real /healthz endpoint instead of just checking that state.json
+    exists on disk, so a corrupt state.json or a hung server correctly fails
+    the container healthcheck instead of reporting a false "healthy".
+    """
+    port = int(os.environ.get("STOPLIGA_STATUS_PORT", "8080"))
+    url = f"http://127.0.0.1:{port}/healthz"
+    try:
+        with urllib.request.urlopen(url, timeout=3) as response:  # noqa: S310
+            if response.status != HTTPStatus.OK:
+                return 1
+            payload = json.loads(response.read())
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+        return 1
+    return 0 if payload.get("ok") else 1
 
 
 def main() -> int:
