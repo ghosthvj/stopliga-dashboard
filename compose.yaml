@@ -1,0 +1,24 @@
+services:
+  stopliga-status-web:
+    build:
+      context: .
+    container_name: stopliga-status-web
+    restart: unless-stopped
+    user: "${STOPLIGA_STATUS_UID:-10001}:${STOPLIGA_STATUS_GID:-10001}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    environment:
+      STOPLIGA_DATA_DIR: /data
+      STOPLIGA_STATUS_PORT: 8080
+      STOPLIGA_STATUS_HAYAHORA_LOOKBACK_HOURS: 24
+      # Optional: set this to match StopLiga's STOPLIGA_HAYAHORA_ISP filter.
+      # STOPLIGA_STATUS_HAYAHORA_ISP: DIGI
+    volumes:
+      - ${STOPLIGA_STATUS_DATA_DIR:-/docker/test-liga/data}:/data:ro
+    ports:
+      - "8081:8080"

@@ -1,0 +1,12 @@
+services:
+  stopliga-webui:
+    image: ghcr.io/ghosthvj/stopliga-webui:latest
+    container_name: stopliga-webui
+    restart: unless-stopped
+    user: "${STOPLIGA_WEBUI_UID:-10001}:${STOPLIGA_WEBUI_GID:-10001}"
+    environment:
+      STOPLIGA_DATA_DIR: /data
+    volumes:
+      - ${STOPLIGA_WEBUI_DATA_DIR:-/docker/test-liga/data}:/data:ro
+    ports:
+      - "${STOPLIGA_WEBUI_PORT:-8081}:8080"

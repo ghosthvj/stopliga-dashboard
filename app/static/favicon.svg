@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="StopLiga Status">
+  <rect width="64" height="64" fill="#0d0e13"/>
+  <path d="M8 8h48v48H8z" fill="#121318"/>
+  <path d="M8 8h48v4H8z" fill="#00f0ff"/>
+  <path d="M12 16h40v32H12z" fill="#1a1b21"/>
+  <path d="M20 22h24l-4 6H26v5h12l-4 6H20z" fill="#dbfcff"/>
+  <path d="M44 22h8L38 42h-8z" fill="#00f0ff"/>
+  <path d="M14 50h36v2H14z" fill="#3b494b" opacity=".75"/>
+  <path d="M8 8h48v48H8z" fill="none" stroke="#3b494b" stroke-opacity=".8" stroke-width="2"/>
+</svg>

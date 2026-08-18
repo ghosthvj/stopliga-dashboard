@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StopLiga Status Web</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="scanline" aria-hidden="true"></div>
+    <div class="hud" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <div>
+          <h1>STOPLIGA STATUS</h1>
+          <p>TEBAS... TE VAS???</p>
+        </div>
+        <div class="top-actions">
+          <div class="stamp">
+            <span>UPDATED</span>
+            <strong id="updatedAt">--</strong>
+          </div>
+          <button id="refreshButton" type="button" title="Refresh status" aria-label="Refresh status">REFRESH</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main shell" id="overview">
+      <section class="metric-grid" aria-label="Resumen">
+        <article class="module hero-module">
+          <div class="module-handle"></div>
+          <div class="module-header">
+            <span>BLOCK STATUS</span>
+            <span id="healthPill" class="pill">UNKNOWN</span>
+          </div>
+          <div class="hero-status">
+            <span id="blockPulse" class="pulse inactive"></span>
+            <strong id="blockStatus">UNKNOWN</strong>
+          </div>
+          <p id="blockCopy" class="module-copy">Waiting for StopLiga state.</p>
+        </article>
+
+        <article class="module">
+          <div class="module-handle"></div>
+          <div class="module-header">
+            <span>DESTINATIONS</span>
+            <span class="muted">COUNT ONLY</span>
+          </div>
+          <div class="big-number" id="destinationCount">N/D</div>
+          <p id="destinationCopy" class="module-copy">Destination counter not found yet.</p>
+        </article>
+
+        <article class="module">
+          <div class="module-handle"></div>
+          <div class="module-header">
+            <span>BACKEND</span>
+            <span id="backendStatus" class="muted">UNKNOWN</span>
+          </div>
+          <div class="big-word" id="backendName">UNKNOWN</div>
+          <dl class="compact-list">
+            <div><dt>Route</dt><dd id="routeName">--</dd></div>
+            <div><dt>Site</dt><dd id="siteName">--</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section class="sync-layout" id="sync">
+        <article class="module wide">
+          <div class="module-handle"></div>
+          <div class="module-header">
+            <span>LAST SYNCHRONIZATION</span>
+            <span id="syncId" class="mono muted">SYNC_ID: --</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Last attempt</th>
+                  <th>Last success</th>
+                  <th>Status</th>
+                  <th>Changed</th>
+                  <th>Failures</th>
+                  <th>Dry run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span id="lastAttempt">--</span><small id="lastAttemptAge">--</small></td>
+                  <td><span id="lastSuccess">--</span><small id="lastSuccessAge">--</small></td>
+                  <td><span id="syncStatus" class="state-chip">UNKNOWN</span></td>
+                  <td id="changed">--</td>
+                  <td id="failures">--</td>
+                  <td id="dryRun">--</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="errorPanel" class="alert hidden"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer shell">
+      <span>SYSTEM: <strong id="systemState">UNKNOWN</strong></span>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
