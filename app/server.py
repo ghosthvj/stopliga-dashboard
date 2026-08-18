@@ -288,8 +288,6 @@ def derive_status(
         "warnings": warnings,
         "state_present": state is not None,
         "guard_present": guard is not None,
-        "state": state_payload,
-        "guard": guard_payload,
         "derived": {
             "status": status,
             "backend": pick_str(state_payload, ("last_backend",)),
@@ -323,11 +321,6 @@ def derive_status(
             "destination_count_stale": destination_count_stale,
             "destination_count_lookback_hours": FEED_LOOKBACK_HOURS,
             "destination_count_isp": FEED_ISP,
-            "bootstrap_source": state_payload.get("bootstrap_source") or guard_payload.get("bootstrap_source"),
-            "bootstrap_network_id": state_payload.get("bootstrap_network_id") or guard_payload.get("bootstrap_network_id"),
-            "bootstrap_target_macs": state_payload.get("bootstrap_target_macs")
-            or guard_payload.get("bootstrap_target_macs")
-            or [],
         },
     }
 
