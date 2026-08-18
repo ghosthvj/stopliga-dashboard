@@ -54,20 +54,27 @@ def parse_iso(value: Any) -> datetime | None:
     return parsed.astimezone(timezone.utc)
 
 
-def read_json_file(path: Path) -> tuple[dict[str, Any] | None, str | None]:
+def read_json_file(path: Path) -> tuple[dict[str, Any] | None, str | None, bool]:
+    """Read and parse a JSON object file.
+
+    Returns (payload, error_message, file_missing). file_missing is True only
+    when the file does not exist, as opposed to existing but being unreadable
+    or invalid, so callers can tell "absent" apart from "broken" without
+    parsing the error message text.
+    """
     try:
         raw = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        return None, f"{path.name} not found"
+        return None, f"{path.name} not found", True
     except OSError as exc:
-        return None, f"unable to read {path.name}: {exc}"
+        return None, f"unable to read {path.name}: {exc}", False
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as exc:
-        return None, f"{path.name} is invalid JSON: {exc}"
+        return None, f"{path.name} is invalid JSON: {exc}", False
     if not isinstance(payload, dict):
-        return None, f"{path.name} root is not an object"
-    return payload, None
+        return None, f"{path.name} root is not an object", False
+    return payload, None, False
 
 
 def normalize_isp(value: Any) -> str | None:
@@ -326,9 +333,13 @@ def derive_status(
 
 
 def load_status() -> dict[str, Any]:
-    state, state_error = read_json_file(DATA_DIR / STATE_FILE)
-    guard, guard_error = read_json_file(DATA_DIR / GUARD_FILE)
-    errors = [error for error in (state_error, guard_error) if error and not error.endswith("bootstrap_guard.json not found")]
+    state, state_error, _state_missing = read_json_file(DATA_DIR / STATE_FILE)
+    guard, guard_error, guard_missing = read_json_file(DATA_DIR / GUARD_FILE)
+    # bootstrap_guard.json is optional: some valid StopLiga deployments never
+    # write it, so a missing guard file only clears guard_present below, it
+    # is not a system error. A guard file that exists but is unreadable or
+    # invalid JSON is still a real error and must surface.
+    errors = [error for error in (state_error, guard_error) if error and not (error is guard_error and guard_missing)]
     return derive_status(state, guard, errors, [])
 
 
