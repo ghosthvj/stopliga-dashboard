@@ -423,6 +423,11 @@ td small {
   font-size: 12px;
 }
 
+.alert.warn {
+  background: rgba(255, 225, 121, 0.1);
+  color: var(--warning);
+}
+
 .hidden {
   display: none;
 }

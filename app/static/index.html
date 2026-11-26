@@ -79,9 +79,9 @@
                 <tr>
                   <th>Last attempt</th>
                   <th>Last success</th>
-                  <th>Status</th>
+                  <th>Sync result</th>
                   <th>Changed</th>
-                  <th>Failures</th>
+                  <th id="failuresHeading">Failures</th>
                   <th>Dry run</th>
                 </tr>
               </thead>
@@ -96,6 +96,14 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div id="feedNotice" class="alert warn hidden">
+            Hayahora's feed was older than StopLiga's freshness limit. StopLiga left the remote configuration unchanged.
+            <details>
+              <summary>Technical details</summary>
+              <p>Consecutive unsuccessful attempts: <span id="feedAttempts"></span></p>
+              <p id="feedErrorDetail"></p>
+            </details>
           </div>
           <div id="errorPanel" class="alert hidden"></div>
         </article>

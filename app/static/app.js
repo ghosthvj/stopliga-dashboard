@@ -64,9 +64,11 @@ function render(payload) {
   const generatedAt = formatDate(payload.generated_at);
   $("updatedAt").textContent = generatedAt;
 
+  const waitingForFeed = d.sync_reason === "feed_stale";
+  const errors = [...(payload.errors || [])];
   const systemLabel = payload.healthy ? "STABLE" : payload.state_present ? "ATTENTION" : "NO STATE";
   $("systemState").textContent = systemLabel;
-  setChip($("healthPill"), systemLabel, payload.healthy ? "" : "bad");
+  setChip($("healthPill"), systemLabel, payload.healthy ? "" : waitingForFeed && !errors.length ? "warn" : "bad");
 
   const blocked = d.last_is_blocked;
   const blockStatus = blocked === true ? "ACTIVE" : blocked === false ? "INACTIVE" : "UNKNOWN";
@@ -107,13 +109,20 @@ function render(payload) {
   $("lastSuccessAge").textContent = formatAge(d.last_success_age_seconds);
 
   const statusMode = d.status === "success" || d.status === "dry_run" ? "" : d.status === "unknown" ? "warn" : "bad";
-  setChip($("syncStatus"), d.status || "UNKNOWN", statusMode);
+  setChip($("syncStatus"), waitingForFeed ? "WAITING FOR FEED" : d.status || "UNKNOWN", waitingForFeed ? "warn" : statusMode);
   setText("changed", d.changed);
   setText("failures", d.consecutive_failures);
   setText("dryRun", d.dry_run);
 
-  const errors = [...(payload.errors || [])];
-  if (d.last_error) errors.push(String(d.last_error));
+  $("failuresHeading").classList.toggle("hidden", waitingForFeed);
+  $("failures").classList.toggle("hidden", waitingForFeed);
+  $("feedNotice").classList.toggle("hidden", !waitingForFeed);
+  if (waitingForFeed) {
+    setText("feedAttempts", d.consecutive_failures);
+    setText("feedErrorDetail", d.last_error);
+  } else if (d.last_error) {
+    errors.push(String(d.last_error));
+  }
   const errorPanel = $("errorPanel");
   if (errors.length) {
     errorPanel.classList.remove("hidden");

@@ -4,6 +4,7 @@ import argparse
 import ipaddress
 import json
 import os
+import re
 import threading
 from datetime import datetime, timezone
 from http import HTTPStatus
@@ -28,6 +29,10 @@ FEED_LOOKBACK_HOURS = int(os.environ.get("STOPLIGA_STATUS_HAYAHORA_LOOKBACK_HOUR
 FEED_ISP = os.environ.get("STOPLIGA_STATUS_HAYAHORA_ISP")
 USER_AGENT = "stopliga-status-web/1.0"
 FEED_MAX_BYTES = 16 * 1024 * 1024
+# StopLiga persists the StaleFeedError message, but does not expose its type.
+_STALE_FEED_ERROR = re.compile(
+    r"Status feed is stale \(lastUpdate=[^,\s]+, age=[0-9]+s, limit=[0-9]+s\)\. Preserving remote state"
+)
 _FEED_COUNT_LOCK = threading.Lock()
 _FEED_COUNT_CACHE: dict[str, Any] = {
     "count": None,
@@ -256,6 +261,17 @@ def derive_status(
     status = pick_str(state_payload, ("status",)) or "unknown"
     failure_count = pick_int(state_payload, ("consecutive_failures",)) or 0
     reconciliation_required = state_payload.get("reconciliation_required") is True
+    last_error = state_payload.get("last_error")
+    sync_reason = None
+    if (
+        status == "error"
+        and not reconciliation_required
+        and not state_payload.get("partial_failure")
+        and not state_payload.get("last_error_stage")
+        and isinstance(last_error, str)
+        and _STALE_FEED_ERROR.fullmatch(last_error)
+    ):
+        sync_reason = "feed_stale"
     healthy = bool(
         state is not None
         and not errors
@@ -297,6 +313,7 @@ def derive_status(
         "guard_present": guard is not None,
         "derived": {
             "status": status,
+            "sync_reason": sync_reason,
             "backend": pick_str(state_payload, ("last_backend",)),
             "route_name": pick_str(state_payload, ("route_name",)),
             "site": pick_str(state_payload, ("site",)),
@@ -305,7 +322,7 @@ def derive_status(
             "last_success_at": state_payload.get("last_success_at"),
             "last_attempt_age_seconds": int((now - last_attempt).total_seconds()) if last_attempt else None,
             "last_success_age_seconds": int((now - last_success).total_seconds()) if last_success else None,
-            "last_error": state_payload.get("last_error"),
+            "last_error": last_error,
             "last_mode": state_payload.get("last_mode"),
             "last_sync_id": state_payload.get("last_sync_id"),
             "last_route_id": state_payload.get("last_route_id"),

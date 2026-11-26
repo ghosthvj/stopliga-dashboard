@@ -40,6 +40,8 @@ If `state.json` does not include a destination counter, the WebUI calculates onl
 | `GET /healthz` | Container health probe | Returns `503` when `state.json` is missing or invalid; used by the Docker `HEALTHCHECK` |
 | `GET /` | Static dashboard UI | Served from `app/static/` |
 
+The dashboard reports the block status separately from the last sync result. `/api/status` preserves StopLiga's `derived.status` and `derived.last_error`; `derived.sync_reason` is `feed_stale` when StopLiga reports that it preserved the remote state because the feed exceeded its freshness limit, and `null` otherwise. The dashboard shows **WAITING FOR FEED** as a warning, with the original message and consecutive unsuccessful attempts in the technical details. Other errors remain visible.
+
 No endpoint requires authentication and none accepts write requests — the WebUI is read-only by design, so it is meant to run on a trusted network alongside StopLiga, not exposed directly to the internet.
 
 ## Docker Compose
