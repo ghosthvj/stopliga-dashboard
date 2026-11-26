@@ -1,0 +1,61 @@
+name: Publish Docker image
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Docker image tag (e.g. v1.2.3)'
+        required: true
+        type: string
+      publish_latest:
+        description: Also publish this image as latest
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-stopliga-webui
+  queue: max
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/ghosthvj/stopliga-webui
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the selected ref
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validate tag and build image
+        shell: bash
+        run: |
+          if [[ ! "$TAG" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ || "$TAG" == latest ]]; then
+            echo 'Invalid image tag: enter a Docker tag other than latest.' >&2
+            exit 1
+          fi
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "$IMAGE:$TAG" .
+
+      - name: Sign in to GitHub Container Registry
+        shell: bash
+        env:
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_ACTOR" --password-stdin
+
+      - name: Push image tags
+        shell: bash
+        env:
+          PUBLISH_LATEST: ${{ inputs.publish_latest }}
+        run: |
+          docker push "$IMAGE:$TAG"
+          if [[ "$PUBLISH_LATEST" == true ]]; then
+            docker tag "$IMAGE:$TAG" "$IMAGE:latest"
+            docker push "$IMAGE:latest"
+          fi

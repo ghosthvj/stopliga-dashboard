@@ -44,6 +44,14 @@ The dashboard reports the block status separately from the last sync result. `/a
 
 No endpoint requires authentication and none accepts write requests — the WebUI is read-only by design, so it is meant to run on a trusted network alongside StopLiga, not exposed directly to the internet.
 
+## Publish a Docker image
+
+On GitHub, open **Actions → Publish Docker image → Run workflow** and enter a Docker tag, such as `v1.2.3`. The workflow builds the selected ref and publishes `ghcr.io/ghosthvj/stopliga-webui:v1.2.3`. Check **Also publish this image as latest** to update `latest` to the same image; leave it unchecked to keep the existing `latest`. Use the checkbox rather than entering `latest` as the tag.
+
+Publish runs share one queue across branches and tags, from build through push. GitHub runs them one at a time in queue-entry order (not necessarily click order), so a slower build cannot overtake another publish run.
+
+If the GHCR package already exists, grant this repository write access under the package's **Manage Actions access** settings. The workflow authenticates with GitHub's built-in `GITHUB_TOKEN`.
+
 ## Docker Compose
 
 Create a `docker-compose.yml` like this:
